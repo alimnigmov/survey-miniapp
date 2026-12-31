@@ -3,7 +3,7 @@
 Static, dependency-free Telegram Mini App. Publish only this directory.
 No survey questions, answers, identities, credentials or bot configuration belong here.
 
-The pearl-glass interface includes a real touch-erased canvas, explicit reaction
+The pink-pearl interface includes a real touch-erased canvas, explicit reaction
 screens, multi-selection and custom answers. The celebratory box is decorative;
 it never claims that a real Telegram gift has already been sent.
 

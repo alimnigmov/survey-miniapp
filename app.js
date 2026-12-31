@@ -1,5 +1,5 @@
 import { validPack, emptyAnswer, choose, toggleOwn, validAnswer, buildPayload } from "./core.js";
-import { mountScratch } from "./scratch.js?v=glass-20261231-1";
+import { mountScratch } from "./scratch.js?v=pink-20261231-1";
 
 const pack=window.__readSurveyPack?.();
 delete window.__readSurveyPack;
@@ -52,19 +52,18 @@ function start() { if(!state.revealed)return;state.view="question";state.step=0;
 function renderIntro() {
   const screen=element("div","intro-screen");
   const top=element("div","intro-heading");
-  top.append(element("p","eyebrow","НЕБОЛЬШОЕ ЗНАКОМСТВО"),element("p","intro-meta",`${pack.q.length} вопросов · в твоём темпе`));
+  top.append(element("p","eyebrow","МАЛЕНЬКИЙ ОПРОС"),element("h1","intro-heading-title","Начнём\nс любопытства."));
   const card=element("div",`scratch-card${state.revealed?" is-revealed":""}`);
   const reveal=element("div","scratch-reveal");
   reveal.setAttribute("aria-hidden",String(!state.revealed));
-  const token=element("div","glass-token"); token.setAttribute("aria-hidden","true");token.append(element("i"),element("i"));
-  reveal.append(token,element("p","eyebrow","ПРИВЕТСТВИЕ ВНУТРИ"),element("h1","intro-title reveal-title",pack.welcome || "Готова пройти небольшой опрос?"),element("div","reveal-detail","Никаких правильных ответов. Только твои."));
+  reveal.append(element("span","reveal-rule"),element("h2","intro-title reveal-title",pack.welcome || "Готова пройти небольшой опрос?"));
   card.append(reveal);
   const canvas=element("canvas","scratch-cover");
   canvas.tabIndex=state.revealed?-1:0;canvas.setAttribute("role","application");
   canvas.setAttribute("aria-hidden",String(state.revealed));
   canvas.setAttribute("aria-label","Сотри, чтобы начать. Проведи пальцем или мышью по покрытию. С клавиатуры используй стрелки.");
   card.append(canvas);
-  const hint=element("p","scratch-hint",state.revealed?"Теперь можно начинать":"Проведи пальцем. Открой приветствие.");
+  const hint=element("p","scratch-hint",state.revealed?"":"Проведи пальцем по карточке");
   const meter=element("div","scratch-meter");meter.setAttribute("aria-hidden","true");
   const fill=element("span");meter.append(fill);
   const actions=element("div","intro-actions");
@@ -74,7 +73,7 @@ function renderIntro() {
   if(!state.revealed) {
     const controller=mountScratch(canvas,{
       onProgress:fraction=>{fill.style.width=`${Math.min(100,fraction/.58*100)}%`;},
-      onReveal:()=>{state.revealed=true;card.classList.add("is-revealed");begin.disabled=false;hint.textContent="Теперь можно начинать";canvas.tabIndex=-1;canvas.setAttribute("aria-hidden","true");reveal.setAttribute("aria-hidden","false");haptic("impactOccurred");},
+      onReveal:()=>{state.revealed=true;card.classList.add("is-revealed");begin.disabled=false;hint.textContent="";canvas.tabIndex=-1;canvas.setAttribute("aria-hidden","true");reveal.setAttribute("aria-hidden","false");haptic("impactOccurred");},
     });
     if(controller)cleanup.push(()=>controller.destroy());
     else {state.revealed=true;card.classList.add("is-revealed");begin.disabled=false;hint.textContent="Приветствие открыто";reveal.setAttribute("aria-hidden","false");}
@@ -83,16 +82,12 @@ function renderIntro() {
 
 function progress() {
   const header=element("div","progress-heading");
-  header.append(element("span","eyebrow","ТВОЙ ОПРОС"),element("span","counter",`${String(state.step+1).padStart(2,"0")} / ${String(pack.q.length).padStart(2,"0")}`));
+  header.append(element("span","eyebrow","ВОПРОС"),element("span","counter",`${String(state.step+1).padStart(2,"0")} / ${String(pack.q.length).padStart(2,"0")}`));
   const track=element("div","progress-track");track.setAttribute("role","progressbar");track.setAttribute("aria-label","Прогресс опроса");
   track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax",String(pack.q.length));track.setAttribute("aria-valuenow",String(state.step+1));
   const fill=element("span","progress-fill");fill.style.width=`${(state.step+1)/pack.q.length*100}%`;track.append(fill);
   const dots=element("div","progress-stops");for(let i=0;i<pack.q.length;i++)dots.append(element("i",i<=state.step?"active":""));
   track.append(dots);const group=element("div","progress-group");group.append(header,track);return group;
-}
-function questionArt(index) {
-  const art=element("div",`question-art art-${index%5}`);art.setAttribute("aria-hidden","true");
-  art.append(element("i","art-plane"),element("i","art-plane"),element("i","art-bead"));return art;
 }
 function nextQuestion() {
   const q=pack.q[state.step];if(!validAnswer(q,state.answers[state.step]) || state.busy)return;
@@ -104,7 +99,8 @@ function nextQuestion() {
 function renderQuestion() {
   const question=pack.q[state.step];
   const screen=element("div",`question-screen scene-${state.step%5}`);
-  screen.append(progress(),questionArt(state.step),element("h1","question-title",question.title),element("p","question-hint",question.multiple?"Выбери один или несколько вариантов":"Выбери один вариант"));
+  screen.append(progress(),element("h1","question-title",question.title));
+  if(question.multiple)screen.append(element("p","question-hint","Можно выбрать несколько"));
   const list=element("div","options");list.setAttribute("role",question.multiple?"group":"radiogroup");list.setAttribute("aria-label",question.title);
   let ownButton,editor,input;
   const next=button(state.step===pack.q.length-1?"К завершению":"Далее","primary next",nextQuestion,"arrow");
@@ -147,11 +143,9 @@ function renderQuestion() {
 function renderReaction() {
   const first=state.step===0;
   const screen=element("div",`reaction-screen ${first?"reaction-first":"reaction-second"}`);
-  screen.append(element("p","eyebrow reaction-counter",`ОТВЕТ ${String(state.step+1).padStart(2,"0")} ПРИНЯТ`));
-  const art=element("div",`reaction-art ${first?"orbit-art":"verdict-art"}`);art.setAttribute("aria-hidden","true");
-  if(first)art.append(element("i","orbit-ring"),element("i","orbit-ring"),element("i","orbit-core"),element("i","orbit-satellite"));
-  else {for(let i=0;i<3;i++){const pane=element("div","verdict-panel");if(i===2)pane.append(icon("check"));art.append(pane);}}
-  screen.append(art,element("h1","reaction-title",pack.q[state.step].feedback));
+  const postcard=element("div","reaction-postcard");
+  postcard.append(element("span","postcard-index",String(state.step+1).padStart(2,"0")),element("h1","reaction-title",pack.q[state.step].feedback),element("span","postcard-rule"));
+  screen.append(postcard);
   const next=button("Далее","primary reaction-next",()=>{state.step+=1;state.view="question";haptic("impactOccurred");render();},"arrow");
   screen.append(element("div","reaction-spacer"),next,button("Изменить ответ","text-button",back));stage.append(screen);
 }
@@ -187,7 +181,7 @@ function score() {
 }
 function renderFinish() {
   const screen=element("div","finish-screen");
-  screen.append(element("p","eyebrow","ВСЕ ОТВЕТЫ ВЫБРАНЫ"),element("h1","finish-title","Поздравляю!"),score(),element("p","finish-copy","Ты прошла опрос на 100%.\nСпасибо за участие!"),giftBox());
+  screen.append(element("p","eyebrow","ФИНАЛ"),element("h1","finish-title","Поздравляю!"),score(),element("p","finish-copy","Ты прошла опрос на 100%.\nСпасибо за участие!"),giftBox());
   screen.append(element("p","gift-note","Если автор подготовил подарок, его отправку подтвердит Telegram."));
   const send=button("Завершить опрос","primary send",()=>{
     if(state.busy)return;
@@ -201,8 +195,8 @@ function renderFinish() {
   screen.append(send,button("Вернуться к ответам","text-button",back));stage.append(screen);confetti();
 }
 function renderEmpty() {
-  const screen=element("div","empty-screen");const art=element("div","glass-token");art.setAttribute("aria-hidden","true");art.append(element("i"),element("i"));
-  screen.append(art,element("p","eyebrow","ЛИЧНЫЙ ОПРОС"),element("h1","empty-title","Твоё приглашение — в Telegram."),element("p","empty-copy","Открой бота, отправь /start и нажми «Начать опрос»."));stage.append(screen);
+  const screen=element("div","empty-screen");
+  screen.append(element("p","eyebrow","МАЛЕНЬКИЙ ОПРОС"),element("h1","empty-title","Твоё приглашение — в Telegram."),element("p","empty-copy","Открой бота, отправь /start и нажми «Начать опрос»."));stage.append(screen);
 }
 function render() {
   dispose();showError("");stage.replaceChildren();shell.dataset.view=state.view;
@@ -210,5 +204,5 @@ function render() {
   try {if(state.view==="scratch" || state.view==="empty")tg?.BackButton?.hide();else tg?.BackButton?.show();}catch{}
   spring();window.scrollTo({top:0,behavior:"auto"});
 }
-try{tg?.ready?.();tg?.expand?.();tg?.setHeaderColor?.("#f6f7fc");tg?.setBackgroundColor?.("#f6f7fc");tg?.BackButton?.onClick?.(back);}catch{}
+try{tg?.ready?.();tg?.expand?.();tg?.setHeaderColor?.("#FFF8FA");tg?.setBackgroundColor?.("#FFF8FA");tg?.BackButton?.onClick?.(back);}catch{}
 render();

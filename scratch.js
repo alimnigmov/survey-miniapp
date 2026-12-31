@@ -21,27 +21,19 @@ export function mountScratch(canvas, { onReveal, onProgress = () => {} }) {
   function paint() {
     ctx.globalCompositeOperation = "source-over";
     const foil = ctx.createLinearGradient(0, height, width, 0);
-    [[0,"#c5cbdf"],[.18,"#e9ecf5"],[.4,"#cdd5ed"],[.56,"#f7f8fc"],[.7,"#d9d7ed"],[1,"#c2cce1"]].forEach(([at,color]) => foil.addColorStop(at,color));
+    [[0,"#E8BDD0"],[.2,"#F5DCE6"],[.43,"#EAC9D7"],[.55,"#FFF6F7"],[.73,"#F0D5E1"],[1,"#E3B6CA"]].forEach(([at,color]) => foil.addColorStop(at,color));
     ctx.fillStyle = foil; ctx.fillRect(0,0,width,height);
     const bloom = ctx.createRadialGradient(width*.28,height*.22,0,width*.28,height*.22,width*.9);
-    bloom.addColorStop(0,"rgba(255,255,255,.95)"); bloom.addColorStop(.5,"rgba(255,255,255,.03)"); bloom.addColorStop(1,"rgba(156,165,200,.18)");
+    bloom.addColorStop(0,"rgba(255,255,255,.7)"); bloom.addColorStop(.5,"rgba(255,255,255,.03)"); bloom.addColorStop(1,"rgba(184,78,124,.08)");
     ctx.fillStyle=bloom; ctx.fillRect(0,0,width,height);
-    ctx.save(); ctx.translate(width*.56,height*.24); ctx.rotate(-.43);
-    for (let i=0;i<3;i++) {
-      ctx.strokeStyle=i===1?"rgba(255,255,255,.75)":"rgba(135,151,191,.17)";
-      ctx.lineWidth=i===1?1.5:1; ctx.beginPath(); ctx.ellipse(0,0,width*.28+i*9,height*.09+i*7,0,0,Math.PI*2); ctx.stroke();
-    }
-    ctx.restore();
+    // Fine pearlescent grain, fixed in place; no background objects or floating decoration.
+    for(let y=0;y<height;y+=3){ctx.fillStyle=y%2?"rgba(255,255,255,.09)":"rgba(139,62,98,.025)";ctx.fillRect(0,y,width,1);}
     ctx.strokeStyle="rgba(255,255,255,.65)"; ctx.lineWidth=1;
     ctx.strokeRect(13.5,13.5,width-27,height-27);
-    ctx.fillStyle="#69718d"; ctx.textAlign="center";
-    ctx.font="500 10px -apple-system, Segoe UI, sans-serif";
-    ctx.fillText("ТВОЙ МАЛЕНЬКИЙ СЕКРЕТ",width/2,height*.16);
-    ctx.font=`500 ${Math.min(33,width*.098)}px -apple-system, Segoe UI, sans-serif`;
-    ctx.fillStyle="#424b6a"; ctx.fillText("Сотри,",width/2,height*.53);
-    ctx.fillText("чтобы начать",width/2,height*.53+39);
-    ctx.font="400 11px -apple-system, Segoe UI, sans-serif";
-    ctx.fillStyle="#76809a"; ctx.fillText("проведи пальцем по поверхности",width/2,height*.83);
+    ctx.textAlign="center";
+    ctx.font=`500 ${Math.min(36,width*.11)}px -apple-system, Segoe UI, sans-serif`;
+    ctx.fillStyle="#713B53"; ctx.fillText("Сотри,",width/2,height*.45);
+    ctx.fillText("чтобы начать",width/2,height*.45+43);
   }
 
   function resize() {
