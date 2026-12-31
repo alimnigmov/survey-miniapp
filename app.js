@@ -55,11 +55,13 @@ function renderIntro() {
   top.append(element("p","eyebrow","НЕБОЛЬШОЕ ЗНАКОМСТВО"),element("p","intro-meta",`${pack.q.length} вопросов · в твоём темпе`));
   const card=element("div",`scratch-card${state.revealed?" is-revealed":""}`);
   const reveal=element("div","scratch-reveal");
+  reveal.setAttribute("aria-hidden",String(!state.revealed));
   const token=element("div","glass-token"); token.setAttribute("aria-hidden","true");token.append(element("i"),element("i"));
   reveal.append(token,element("p","eyebrow","ПРИВЕТСТВИЕ ВНУТРИ"),element("h1","intro-title reveal-title",pack.welcome || "Готова пройти небольшой опрос?"),element("div","reveal-detail","Никаких правильных ответов. Только твои."));
   card.append(reveal);
   const canvas=element("canvas","scratch-cover");
-  canvas.tabIndex=state.revealed?-1:0;canvas.setAttribute("role","img");
+  canvas.tabIndex=state.revealed?-1:0;canvas.setAttribute("role","application");
+  canvas.setAttribute("aria-hidden",String(state.revealed));
   canvas.setAttribute("aria-label","Сотри, чтобы начать. Проведи пальцем или мышью по покрытию. С клавиатуры используй стрелки.");
   card.append(canvas);
   const hint=element("p","scratch-hint",state.revealed?"Теперь можно начинать":"Проведи пальцем. Открой приветствие.");
@@ -72,10 +74,10 @@ function renderIntro() {
   if(!state.revealed) {
     const controller=mountScratch(canvas,{
       onProgress:fraction=>{fill.style.width=`${Math.min(100,fraction/.58*100)}%`;},
-      onReveal:()=>{state.revealed=true;card.classList.add("is-revealed");begin.disabled=false;hint.textContent="Теперь можно начинать";canvas.tabIndex=-1;haptic("impactOccurred");},
+      onReveal:()=>{state.revealed=true;card.classList.add("is-revealed");begin.disabled=false;hint.textContent="Теперь можно начинать";canvas.tabIndex=-1;canvas.setAttribute("aria-hidden","true");reveal.setAttribute("aria-hidden","false");haptic("impactOccurred");},
     });
     if(controller)cleanup.push(()=>controller.destroy());
-    else {state.revealed=true;card.classList.add("is-revealed");begin.disabled=false;hint.textContent="Приветствие открыто";}
+    else {state.revealed=true;card.classList.add("is-revealed");begin.disabled=false;hint.textContent="Приветствие открыто";reveal.setAttribute("aria-hidden","false");}
   } else fill.style.width="100%";
 }
 
@@ -206,7 +208,7 @@ function render() {
   dispose();showError("");stage.replaceChildren();shell.dataset.view=state.view;
   if(state.view==="scratch")renderIntro();else if(state.view==="question")renderQuestion();else if(state.view==="reaction")renderReaction();else if(state.view==="finish")renderFinish();else renderEmpty();
   try {if(state.view==="scratch" || state.view==="empty")tg?.BackButton?.hide();else tg?.BackButton?.show();}catch{}
-  spring();window.scrollTo({top:0,behavior:"instant"});
+  spring();window.scrollTo({top:0,behavior:"auto"});
 }
 try{tg?.ready?.();tg?.expand?.();tg?.setHeaderColor?.("#f6f7fc");tg?.setBackgroundColor?.("#f6f7fc");tg?.BackButton?.onClick?.(back);}catch{}
 render();
